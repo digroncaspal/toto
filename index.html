@@ -3,294 +3,255 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>매치 예측 · 멕시코 vs 대한민국</title>
+<title>승부 예측 · 대한민국 vs 멕시코</title>
+
+<!-- Bootstrap 5 (그리드·유틸리티만 사용, 룩은 전부 커스텀) -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css">
+<!-- 폰트: 포스터용 한글 디스플레이 + 본문 Pretendard -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@latest/dist/web/static/pretendard.min.css">
+
 <style>
   :root{
-    --ink:#16181D;--muted:#7A7F89;--line:#E4E6EA;--paper:#FFFFFF;
-    --mex:#00673E;--mex-bright:#0B8F5C;--kor:#C1132C;
-    --disp:"Black Han Sans","Pretendard","Apple SD Gothic Neo",sans-serif;
-    --body:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",-apple-system,sans-serif;
+    --ink:#14161B; --muted:#868B95; --line:#E2E4E9;
+    --bg:#ECEDF1; --paper:#FFFFFF;
+    --kor:#CD2E3A; --mex:#006847;
+    --disp:"Black Han Sans","Pretendard",sans-serif;
+    --body:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   }
-  *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%;width:100%}
-  html{-webkit-text-size-adjust:100%}
-  body{font-family:var(--body);background:var(--ink);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  body{
+    font-family:var(--body); color:var(--ink); background:var(--bg);
+    min-height:100vh; display:flex; flex-direction:column;
+    -webkit-font-smoothing:antialiased;
+  }
 
-  .app{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;width:100%}
+  /* ── 매치업 배너 (풀폭) ── */
+  .matchup{position:relative; display:flex; width:100%}
+  .team{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:.55rem; color:#fff; text-align:center; padding:clamp(1.5rem,4.2vw,3.4rem) 1rem}
+  .team-kor{background:var(--kor)} .team-mex{background:var(--mex)}
+  .team .flag{width:clamp(62px,7vw,118px); aspect-ratio:3/2; object-fit:cover;
+    border-radius:4px; box-shadow:0 3px 14px rgba(0,0,0,.32); background:#fff}
+  .team .flag-fallback{font-size:clamp(40px,5vw,76px); line-height:1}
+  .team .name{font-family:var(--disp); font-size:clamp(1.5rem,5vw,2.9rem); line-height:1; letter-spacing:.01em}
+  .vs{position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+    width:clamp(50px,6.4vw,80px); aspect-ratio:1; border-radius:50%;
+    background:var(--ink); color:#fff; border:3px solid #fff;
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--disp); font-size:clamp(1rem,2vw,1.5rem); z-index:2;
+    box-shadow:0 4px 16px rgba(0,0,0,.25)}
+  .match-label{background:var(--ink); color:#C7CCD6; text-align:center;
+    font-size:.82rem; letter-spacing:.02em; padding:.6rem .8rem}
+  .match-label b{color:#fff; font-weight:600}
 
-  /* ── 매치업 (모바일: 가로 분할) ── */
-  .hero{position:relative;display:grid;grid-template-columns:1fr 1fr;flex:0 0 auto}
-  .side{display:flex;flex-direction:column;align-items:center;justify-content:center;
-    color:#fff;text-align:center;padding:26px 14px 32px;position:relative;z-index:0}
-  .side.mex{background:var(--mex)}
-  .side.kor{background:var(--kor)}
-  .side .flag{width:66px;height:44px;object-fit:cover;display:block;border-radius:3px;
-    box-shadow:0 2px 8px rgba(0,0,0,.32);background:#fff}
-  .side .flag-fallback{font-size:40px;line-height:1}
-  .side .name{font-family:var(--disp);font-size:26px;margin-top:7px;letter-spacing:.01em}
-  .side .role{font-size:10px;font-weight:700;letter-spacing:.18em;opacity:.82;margin-top:3px}
-  .hero::after{content:"";position:absolute;top:-6%;bottom:-6%;left:50%;width:14px;
-    background:var(--paper);transform:translateX(-50%) skewX(-9deg);z-index:1}
-  .vs{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
-    width:52px;height:52px;background:var(--ink);color:#fff;font-family:var(--disp);font-size:20px;
-    display:flex;align-items:center;justify-content:center;border:3px solid var(--paper);z-index:3}
+  /* ── 본문 ── */
+  main{flex:1 0 auto; width:100%}
+  .app-container{max-width:840px}
 
-  .panel{flex:1;display:flex;flex-direction:column;background:var(--paper);min-width:0}
-  .kickoff{background:var(--ink);color:#C9CCD2;text-align:center;font-size:11px;letter-spacing:.04em;padding:8px;font-weight:600}
-  .kickoff b{color:#fff}
-  .formwrap{flex:1;display:flex;flex-direction:column;justify-content:center}
+  .surface{background:var(--paper); border:1px solid var(--line);
+    border-radius:1rem; padding:clamp(1.3rem,3vw,2.4rem);
+    box-shadow:0 12px 34px rgba(20,24,31,.06); position:relative; overflow:hidden}
+  .surface::before{content:""; position:absolute; top:0; left:0; right:0; height:4px;
+    background:linear-gradient(90deg, var(--kor) 0 50%, var(--mex) 50% 100%)}
 
-  /* ── 폼 ── */
-  .body{padding:6px 20px 22px;width:100%}
-  .field{padding:20px 0;border-bottom:1px dashed var(--line)}
-  .field:last-of-type{border-bottom:none}
-  .qhead{font-family:var(--disp);font-size:17px;margin-bottom:13px;display:flex;align-items:center;gap:8px}
-  .qhead .dot{width:9px;height:9px;background:var(--ink);display:inline-block}
-  .qhead .opt{font-family:var(--body);font-size:11px;font-weight:600;color:var(--muted);background:#EEF0F3;padding:2px 7px;margin-left:2px}
+  .field-label{font-family:var(--disp); font-size:1.06rem; margin-bottom:.65rem;
+    display:flex; align-items:center; gap:.5rem}
+  .field-label .opt{font-family:var(--body); font-size:.72rem; font-weight:600;
+    color:var(--muted); background:#EEF0F3; padding:.12rem .5rem; border-radius:99px}
 
-  input.text{width:100%;font-size:16px;font-family:var(--body);color:var(--ink);
-    border:none;border-bottom:2px solid var(--ink);border-radius:0;padding:9px 2px;background:transparent}
-  input.text:focus{outline:none;border-bottom-color:var(--mex-bright)}
-  input.text::placeholder{color:#B4B9C2}
+  .app-input{width:100%; font-family:var(--body); font-size:1rem; color:var(--ink);
+    border:1.5px solid var(--line); border-radius:.65rem; padding:.72rem .9rem; background:#fff;
+    transition:border-color .12s}
+  .app-input:focus{outline:none; border-color:var(--ink)}
+  .app-input::placeholder{color:#B3B8C1}
 
-  .seg{display:grid;grid-template-columns:1fr 1fr 1fr;border:2px solid var(--ink)}
-  .seg button{font-family:var(--disp);font-size:14px;color:var(--ink);background:#fff;border:none;
-    border-right:2px solid var(--ink);padding:14px 4px;cursor:pointer;transition:all .12s;
-    display:flex;flex-direction:column;align-items:center;gap:5px}
-  .seg button:last-child{border-right:none}
-  .seg button .ico{font-size:21px;line-height:1}
-  .seg button:hover{background:#F1F2F4}
-  .seg button[aria-pressed="true"][data-side="mex"]{background:var(--mex);color:#fff}
-  .seg button[aria-pressed="true"][data-side="draw"]{background:var(--ink);color:#fff}
-  .seg button[aria-pressed="true"][data-side="kor"]{background:var(--kor);color:#fff}
+  /* 승리 예측 */
+  .pick{display:grid; grid-template-columns:1fr 1fr 1fr; gap:.5rem}
+  .pick button{font-family:var(--disp); font-size:.98rem; color:var(--ink); background:#fff;
+    border:1.5px solid var(--line); border-radius:.65rem; padding:.9rem .4rem; cursor:pointer; transition:.12s}
+  .pick button:hover{border-color:#BFC4CC}
+  .pick button[aria-pressed="true"][data-side="kor"]{background:var(--kor); border-color:var(--kor); color:#fff}
+  .pick button[aria-pressed="true"][data-side="draw"]{background:var(--ink); border-color:var(--ink); color:#fff}
+  .pick button[aria-pressed="true"][data-side="mex"]{background:var(--mex); border-color:var(--mex); color:#fff}
 
-  .board{background:var(--ink);padding:15px 10px;display:flex;align-items:center;justify-content:center;gap:8px;
-    box-shadow:inset 0 0 0 3px rgba(255,255,255,.06)}
-  .scol{display:flex;flex-direction:column;align-items:center;gap:9px;flex:1}
-  .scol .tag{font-family:var(--disp);font-size:13px;letter-spacing:.02em}
-  .scol[data-side="mex"] .tag{color:#56D29C}
-  .scol[data-side="kor"] .tag{color:#FF8095}
-  .stepper{display:flex;align-items:center;gap:6px}
-  .stepper button{width:32px;height:38px;border:none;cursor:pointer;background:rgba(255,255,255,.10);
-    color:#fff;font-size:22px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;transition:background .12s}
-  .stepper button:hover{background:rgba(255,255,255,.22)}
-  .stepper button:active{transform:translateY(1px)}
-  .digit{width:54px;height:46px;background:#0B0D11;color:#fff;text-align:center;font-family:var(--disp);font-size:32px;
-    border:1px solid rgba(255,255,255,.14);-moz-appearance:textfield;font-variant-numeric:tabular-nums}
+  /* 스코어 전광판 */
+  .board{background:var(--ink); border-radius:.8rem; padding:1rem .8rem;
+    display:flex; align-items:center; justify-content:center; gap:.7rem;
+    box-shadow:inset 0 0 0 3px rgba(255,255,255,.05)}
+  .scol{display:flex; flex-direction:column; align-items:center; gap:.55rem; flex:1}
+  .scol .tag{font-family:var(--disp); font-size:.9rem; letter-spacing:.02em}
+  .scol[data-side="kor"] .tag{color:#FF8A9A} .scol[data-side="mex"] .tag{color:#54CF9C}
+  .stepper{display:flex; align-items:center; gap:.45rem}
+  .stepper button{width:34px; height:42px; border:none; border-radius:.45rem;
+    background:rgba(255,255,255,.10); color:#fff; font-size:1.5rem; line-height:1; cursor:pointer; transition:.12s}
+  .stepper button:hover{background:rgba(255,255,255,.22)} .stepper button:active{transform:translateY(1px)}
+  .digit{width:58px; height:50px; background:#0A0C10; color:#fff; text-align:center;
+    font-family:var(--disp); font-size:2rem; border:1px solid rgba(255,255,255,.14); border-radius:.35rem;
+    -moz-appearance:textfield; font-variant-numeric:tabular-nums}
   .digit::-webkit-outer-spin-button,.digit::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-  .digit:focus{outline:none;border-color:#56D29C;background:#10151b}
-  .scol[data-side="kor"] .digit:focus{border-color:#FF8095}
-  .colon{font-family:var(--disp);font-size:30px;color:#4A5060;align-self:flex-end;padding-bottom:6px}
-
-  .toggle{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--ink)}
-  .toggle button{font-family:var(--disp);font-size:15px;color:var(--ink);background:#fff;border:none;
-    border-right:2px solid var(--ink);padding:15px 4px;cursor:pointer;transition:all .12s}
-  .toggle button:last-child{border-right:none}
-  .toggle button:hover{background:#F1F2F4}
-  .toggle button[aria-pressed="true"]{background:var(--ink);color:#fff}
-
-  .hint{font-size:12px;color:#A86A00;margin-top:10px;display:none;font-weight:600}
+  .digit:focus{outline:none; border-color:#fff; background:#10141a}
+  .colon{font-family:var(--disp); font-size:1.7rem; color:#565D6B; align-self:flex-end; padding-bottom:.35rem}
+  .hint{font-size:.8rem; color:#B07400; margin-top:.6rem; display:none; font-weight:600}
   .hint.show{display:block}
 
-  .submit{width:100%;margin-top:6px;font-family:var(--disp);font-size:18px;color:#fff;background:var(--ink);
-    border:none;padding:17px;cursor:pointer;letter-spacing:.02em;transition:background .12s}
-  .submit:hover{background:#000}
-  .submit:disabled{opacity:.5;cursor:not-allowed}
-  .err{font-size:13px;color:var(--kor);text-align:center;margin-top:11px;font-weight:600;min-height:1px}
+  /* 역전승 */
+  .toggle{display:grid; grid-template-columns:1fr 1fr; gap:.5rem}
+  .toggle button{font-family:var(--disp); font-size:1rem; color:var(--ink); background:#fff;
+    border:1.5px solid var(--line); border-radius:.65rem; padding:.95rem .4rem; cursor:pointer; transition:.12s}
+  .toggle button:hover{border-color:#BFC4CC}
+  .toggle button[aria-pressed="true"]{background:var(--ink); border-color:var(--ink); color:#fff}
 
-  .done{padding:24px 4px;text-align:center}
-  .stamp{display:inline-block;font-family:var(--disp);font-size:15px;color:var(--mex);
-    border:2.5px solid var(--mex);padding:6px 16px;transform:rotate(-4deg);margin-bottom:16px;letter-spacing:.04em}
-  .done h2{font-family:var(--disp);font-size:21px;margin-bottom:5px}
-  .done .sub{font-size:13px;color:var(--muted);margin-bottom:18px}
-  .summary{text-align:left;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);padding:2px 0;margin:0 auto 18px;max-width:380px}
-  .summary .row{display:flex;justify-content:space-between;padding:11px 2px;border-bottom:1px dashed var(--line);font-size:14px}
-  .summary .row:last-child{border-bottom:none}
-  .summary .row .k{color:var(--muted);font-weight:600}
-  .summary .row .v{font-family:var(--disp);font-size:15px}
-  .linkbtn{background:none;border:none;color:var(--ink);font-family:var(--body);font-size:13px;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:6px}
+  .btn-submit{width:100%; font-family:var(--disp); font-size:1.18rem; color:#fff;
+    background:var(--ink); border:none; border-radius:.75rem; padding:1rem; cursor:pointer; transition:.12s}
+  .btn-submit:hover{background:#000} .btn-submit:disabled{opacity:.5; cursor:not-allowed}
+  .err{font-size:.85rem; color:var(--kor); text-align:center; margin-top:.7rem; font-weight:600; min-height:1px}
 
-  .footer{display:flex;align-items:center;justify-content:space-between;background:#EEF0F3;border-top:1px solid var(--ink);padding:11px 18px;font-size:12px;color:#555A63;font-weight:600}
-  .roster{display:none;padding:14px 18px;background:#EEF0F3;border-top:1px dashed var(--line)}
-  .roster.show{display:block}
-  .roster table{width:100%;border-collapse:collapse;font-size:13px;background:#fff;border:1px solid var(--ink)}
-  .roster th{text-align:left;font-family:var(--disp);font-weight:400;font-size:12px;padding:8px;background:var(--ink);color:#fff}
-  .roster td{padding:8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
-  .roster tr:last-child td{border-bottom:none}
-  .roster .empty{text-align:center;color:var(--muted);padding:18px;font-size:13px}
+  /* 완료 화면 */
+  .stamp{display:inline-block; font-family:var(--disp); font-size:.95rem; color:var(--mex);
+    border:2.5px solid var(--mex); padding:.35rem 1rem; transform:rotate(-3.5deg); letter-spacing:.04em}
+  .done-title{font-family:var(--disp); font-size:1.35rem}
+  .sum{border-top:2px solid var(--ink); border-bottom:2px solid var(--ink); margin:0 auto; max-width:400px}
+  .sum .row{display:flex; justify-content:space-between; padding:.7rem .1rem;
+    border-bottom:1px dashed var(--line); font-size:.92rem}
+  .sum .row:last-child{border-bottom:none}
+  .sum .row .k{color:var(--muted); font-weight:600} .sum .row .v{font-family:var(--disp); font-size:1rem}
+  .linkbtn{background:none; border:none; color:var(--ink); font-weight:700; font-size:.88rem;
+    text-decoration:underline; text-underline-offset:3px; cursor:pointer}
 
-  @media (max-width:380px){ .side .name{font-size:22px}.digit{width:48px;font-size:28px} }
+  footer{flex-shrink:0; text-align:center; color:var(--muted); font-size:.76rem; padding:1.4rem 1rem}
 
-  /* ── 노트북·태블릿: 풀하이트 좌우 2분할 ── */
-  @media (min-width:760px){
-    .app{flex-direction:row;height:100vh;height:100dvh;overflow:hidden}
-
-    .hero{grid-template-columns:none;grid-template-rows:1fr 1fr;flex:0 0 44%;height:100%}
-    .hero::after{top:50%;left:-6%;right:-6%;bottom:auto;width:auto;height:14px;
-      transform:translateY(-50%) skewY(-5deg)}
-    .side{padding:30px}
-    .side .flag{width:108px;height:72px}
-    .side .name{font-size:42px;margin-top:12px}
-    .side .role{font-size:12px;margin-top:6px}
-    .vs{width:74px;height:74px;font-size:27px;border-width:4px}
-
-    .panel{height:100%;overflow-y:auto}
-    .kickoff{font-size:12px;padding:11px}
-    .formwrap{padding:34px 40px;display:flex;justify-content:center}
-
-    #formCard,#doneCard{width:100%;max-width:560px}
-    #formCard{
-      display:grid;grid-template-columns:1fr 1fr;column-gap:36px;padding:0;
-      grid-template-areas:"sid win" "score score" "scorer comeback" "submit submit" "err err";
-    }
-    #formCard .field{padding:22px 0;border-bottom:none;border-top:1px dashed var(--line)}
-    .f-sid,.f-win{border-top:none}
-    .f-sid{grid-area:sid}.f-win{grid-area:win}.f-score{grid-area:score}
-    .f-scorer{grid-area:scorer}.f-comeback{grid-area:comeback}
-    #submitBtn{grid-area:submit;margin-top:20px}
-    #err{grid-area:err}
-    .f-score .board{max-width:380px;margin:0 auto}
-
-    .footer{font-size:13px;padding:13px 24px}
-  }
-
-  @media (min-width:1180px){
-    .hero{flex-basis:44%}
-    .side .flag{width:132px;height:88px}.side .name{font-size:52px}
-    #formCard,#doneCard{max-width:640px}
-  }
+  @media (max-width:380px){ .digit{width:50px; font-size:1.7rem} }
 </style>
 </head>
 <body>
-<div class="app">
 
-  <section class="hero">
-    <!-- 국기 이미지: kr.png / mx.png 파일을 이 HTML과 같은 폴더에 넣거나, src를 원하는 주소로 바꾸세요. 못 불러오면 이모지로 자동 대체됩니다. -->
-    <div class="side kor"><img class="flag" src="kr.png" alt="대한민국 국기" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'flag-fallback',textContent:'🇰🇷'}))"><span class="name">대한민국</span></div>
-    <div class="side mex"><img class="flag" src="mx.png" alt="멕시코 국기" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'flag-fallback',textContent:'🇲🇽'}))"><span class="name">멕시코</span></div>
+  <!-- 매치업 -->
+  <header class="matchup">
+    <!-- 국기 이미지: kr.png / mx.png 를 이 파일과 같은 폴더에 넣으세요. 없으면 이모지로 자동 대체됩니다. -->
+    <div class="team team-kor">
+      <img class="flag" src="kr.png" alt="대한민국 국기" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'flag-fallback',textContent:'🇰🇷'}))">
+      <span class="name">대한민국</span>
+    </div>
+    <div class="team team-mex">
+      <img class="flag" src="mx.png" alt="멕시코 국기" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'flag-fallback',textContent:'🇲🇽'}))">
+      <span class="name">멕시코</span>
+    </div>
     <div class="vs">VS</div>
-  </section>
+  </header>
+  <div class="match-label">승부 예측 · <b>킥오프 전까지 언제든 수정할 수 있어요</b></div>
 
-  <main class="panel">
-    <div class="kickoff">승부 예측 · <b>킥오프 전까지 언제든 수정할 수 있어요</b></div>
+  <main class="py-4 py-md-5">
+    <div class="container app-container">
 
-    <div class="formwrap">
       <!-- 입력 -->
-      <div class="body" id="formCard">
+      <div id="formCard" class="surface">
+        <div class="row g-4">
 
-        <div class="field f-sid">
-          <div class="qhead"><span class="dot"></span>학번</div>
-          <input class="text" id="sid" type="text" inputmode="numeric" placeholder="예: 10203" autocomplete="off">
-        </div>
-
-        <div class="field f-win">
-          <div class="qhead"><span class="dot"></span>누가 이길까?</div>
-          <div class="seg" id="winSeg">
-            <button type="button" data-side="kor"  data-val="대한민국" aria-pressed="false">대한민국</button>
-            <button type="button" data-side="draw" data-val="무승부"   aria-pressed="false">무승부</button>
-            <button type="button" data-side="mex"  data-val="멕시코"   aria-pressed="false">멕시코</button>
+          <div class="col-12 col-md-6">
+            <div class="field-label">학번</div>
+            <input class="app-input" id="sid" type="text" inputmode="numeric" placeholder="예: 10203" autocomplete="off">
           </div>
-        </div>
 
-        <div class="field f-score">
-          <div class="qhead"><span class="dot"></span>스코어는?</div>
-          <div class="board">
-            <div class="scol" data-side="kor">
-              <span class="tag">대한민국</span>
-              <div class="stepper">
-                <button type="button" data-team="kor" data-d="-1">−</button>
-                <input class="digit" id="korNum" type="text" inputmode="numeric" value="0" aria-label="대한민국 득점">
-                <button type="button" data-team="kor" data-d="1">+</button>
-              </div>
-            </div>
-            <span class="colon">:</span>
-            <div class="scol" data-side="mex">
-              <span class="tag">멕시코</span>
-              <div class="stepper">
-                <button type="button" data-team="mex" data-d="-1">−</button>
-                <input class="digit" id="mexNum" type="text" inputmode="numeric" value="0" aria-label="멕시코 득점">
-                <button type="button" data-team="mex" data-d="1">+</button>
-              </div>
+          <div class="col-12 col-md-6">
+            <div class="field-label">누가 이길까?</div>
+            <div class="pick" id="winSeg">
+              <button type="button" data-side="kor"  data-val="대한민국" aria-pressed="false">대한민국</button>
+              <button type="button" data-side="draw" data-val="무승부"   aria-pressed="false">무승부</button>
+              <button type="button" data-side="mex"  data-val="멕시코"   aria-pressed="false">멕시코</button>
             </div>
           </div>
-          <div class="hint" id="scoreHint"></div>
-        </div>
 
-        <div class="field f-scorer">
-          <div class="qhead"><span class="dot"></span>득점할 선수 <span class="opt">선택</span></div>
-          <input class="text" id="scorer" type="text" placeholder="이름을 적어주세요 (안 적어도 돼요)" autocomplete="off">
-        </div>
-
-        <div class="field f-comeback">
-          <div class="qhead"><span class="dot"></span>역전승이 나올까?</div>
-          <div class="toggle" id="comebackSeg">
-            <button type="button" data-val="역전승" aria-pressed="false">역전승 있음</button>
-            <button type="button" data-val="역전승 아님" aria-pressed="false">역전승 없음</button>
+          <div class="col-12">
+            <div class="field-label">스코어는?</div>
+            <div class="board">
+              <div class="scol" data-side="kor">
+                <span class="tag">대한민국</span>
+                <div class="stepper">
+                  <button type="button" data-team="kor" data-d="-1">−</button>
+                  <input class="digit" id="korNum" type="text" inputmode="numeric" value="0" aria-label="대한민국 득점">
+                  <button type="button" data-team="kor" data-d="1">+</button>
+                </div>
+              </div>
+              <span class="colon">:</span>
+              <div class="scol" data-side="mex">
+                <span class="tag">멕시코</span>
+                <div class="stepper">
+                  <button type="button" data-team="mex" data-d="-1">−</button>
+                  <input class="digit" id="mexNum" type="text" inputmode="numeric" value="0" aria-label="멕시코 득점">
+                  <button type="button" data-team="mex" data-d="1">+</button>
+                </div>
+              </div>
+            </div>
+            <div class="hint" id="scoreHint"></div>
           </div>
-        </div>
 
-        <button class="submit" id="submitBtn">예측 제출하기</button>
-        <div class="err" id="err"></div>
+          <div class="col-12 col-md-6">
+            <div class="field-label">득점할 선수 <span class="opt">선택</span></div>
+            <input class="app-input" id="scorer" type="text" placeholder="이름을 적어주세요 (안 적어도 돼요)" autocomplete="off">
+          </div>
+
+          <div class="col-12 col-md-6">
+            <div class="field-label">역전승이 나올까?</div>
+            <div class="toggle" id="comebackSeg">
+              <button type="button" data-val="역전승" aria-pressed="false">역전승 있음</button>
+              <button type="button" data-val="역전승 아님" aria-pressed="false">역전승 없음</button>
+            </div>
+          </div>
+
+          <div class="col-12 pt-1">
+            <button class="btn-submit" id="submitBtn">예측 제출하기</button>
+            <div class="err" id="err"></div>
+          </div>
+
+        </div>
       </div>
 
       <!-- 완료 -->
-      <div class="body" id="doneCard" style="display:none">
-        <div class="done">
-          <span class="stamp" id="stamp">접수 완료</span>
-          <h2 id="doneTitle">예측이 저장됐어요</h2>
-          <div class="sub" id="doneSub"></div>
-          <div class="summary" id="doneSummary"></div>
-          <button class="linkbtn" id="editBtn">예측 수정하기</button>
-        </div>
+      <div id="doneCard" class="surface text-center" style="display:none">
+        <span class="stamp" id="stamp">접수 완료</span>
+        <h2 class="done-title mt-3 mb-1" id="doneTitle">예측이 저장됐어요</h2>
+        <div class="text-muted small mb-3" id="doneSub"></div>
+        <div class="sum" id="doneSummary"></div>
+        <button class="linkbtn mt-3" id="editBtn">예측 수정하기</button>
       </div>
-    </div>
 
+    </div>
   </main>
 
-</div>
+  <footer>대한민국 vs 멕시코 · 학급 승부 예측</footer>
 
 <script>
-  // ─────────────────────────────────────────────────────────────
-  //  여기에 구글 Apps Script 웹앱 URL을 붙여넣으면 예측이 시트로 전송돼요.
-  //  (설정 전에는 화면 안에서만 집계되고, 시트로는 안 보내져요.)
+  // ── 구글 시트 전송 ──
   const GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbxTz2Ceg-rVJqHVZtkXXjGYQbMuDWKbJhHxRht7pncZE3SRi89l9jjVqjMwpulNiyni/exec";
-  // ─────────────────────────────────────────────────────────────
 
   async function sendToSheet(r){
     if(!GAS_ENDPOINT) return;
     const result = r.win==='대한민국' ? '승' : r.win==='멕시코' ? '패' : '무';
     try{
       await fetch(GAS_ENDPOINT, {
-        method:'POST',
-        mode:'no-cors',
+        method:'POST', mode:'no-cors',
         headers:{'Content-Type':'application/x-www-form-urlencoded'},
         body:new URLSearchParams({
-          sid:r.sid,
-          result:result,                     // 승/패/무 (대한민국 기준)
-          score:`${r.kor} : ${r.mex}`,       // 대한민국 vs 멕시코
-          scorer:r.scorer,
-          comeback:r.comeback,
-          at:new Date(r.at).toLocaleString('ko-KR')
+          sid:r.sid, result:result, score:`${r.kor} : ${r.mex}`,
+          scorer:r.scorer, comeback:r.comeback, at:new Date(r.at).toLocaleString('ko-KR')
         })
       });
-    }catch(e){ /* no-cors라 응답은 못 읽지만 행은 추가됨 */ }
+    }catch(e){}
   }
 
-  const mem = new Map();
-  const store = {
+  const mem=new Map();
+  const store={
     async set(k,v){ try{ if(window.storage) return await window.storage.set(k,v,true);}catch(e){} mem.set(k,v); },
-    async get(k){ try{ if(window.storage){const r=await window.storage.get(k,true); return r?r.value:null;} }catch(e){ return null;} return mem.has(k)?mem.get(k):null; },
-    async list(p){ try{ if(window.storage){const r=await window.storage.list(p,true); return r?r.keys:[];} }catch(e){} return [...mem.keys()].filter(x=>x.startsWith(p)); }
+    async get(k){ try{ if(window.storage){const r=await window.storage.get(k,true); return r?r.value:null;} }catch(e){return null;} return mem.has(k)?mem.get(k):null; }
   };
-  const KEY = sid => 'pred:'+sid;
-  const state = { win:null, comeback:null };
-  const $ = s => document.querySelector(s);
+  const KEY=sid=>'pred:'+sid;
+  const state={win:null,comeback:null};
+  const $=s=>document.querySelector(s);
   const sid=$('#sid'), err=$('#err'), submitBtn=$('#submitBtn'), scoreHint=$('#scoreHint');
-  const mexNum=$('#mexNum'), korNum=$('#korNum');
-  const getScore = el => Math.max(0, Math.min(20, parseInt(el.value,10)||0));
+  const korNum=$('#korNum'), mexNum=$('#mexNum');
+  const getScore=el=>Math.max(0,Math.min(20,parseInt(el.value,10)||0));
 
   $('#winSeg').addEventListener('click', e=>{
     const b=e.target.closest('button'); if(!b) return;
@@ -306,21 +267,21 @@
   });
   document.querySelectorAll('.stepper button').forEach(btn=>{
     btn.addEventListener('click', ()=>{
-      const el = btn.dataset.team==='mex'?mexNum:korNum;
-      el.value = Math.max(0, Math.min(20, getScore(el)+(+btn.dataset.d)));
+      const el = btn.dataset.team==='kor'?korNum:mexNum;
+      el.value=Math.max(0,Math.min(20,getScore(el)+(+btn.dataset.d)));
       checkConsistency();
     });
   });
-  [mexNum,korNum].forEach(el=>{
+  [korNum,mexNum].forEach(el=>{
     el.addEventListener('input', ()=>{ el.value=el.value.replace(/[^0-9]/g,'').slice(0,2); checkConsistency(); });
     el.addEventListener('blur', ()=>{ el.value=getScore(el); });
   });
 
   function checkConsistency(){
     if(!state.win){ scoreHint.classList.remove('show'); return; }
-    const m=getScore(mexNum), k=getScore(korNum);
-    const conflict=(state.win==='멕시코'&&m<=k)||(state.win==='대한민국'&&k<=m)||(state.win==='무승부'&&m!==k);
-    if(conflict&&(m||k)){ scoreHint.textContent='승리 예측과 스코어가 어긋나요. 그대로 제출해도 괜찮아요.'; scoreHint.classList.add('show'); }
+    const k=getScore(korNum), m=getScore(mexNum);
+    const conflict=(state.win==='대한민국'&&k<=m)||(state.win==='멕시코'&&m<=k)||(state.win==='무승부'&&k!==m);
+    if(conflict&&(k||m)){ scoreHint.textContent='승리 예측과 스코어가 어긋나요. 그대로 제출해도 괜찮아요.'; scoreHint.classList.add('show'); }
     else scoreHint.classList.remove('show');
   }
   sid.addEventListener('input', ()=>{ sid.value=sid.value.replace(/[^0-9]/g,''); clearErr(); });
@@ -332,7 +293,7 @@
     if(!state.win) return fail('누가 이길지 골라주세요.');
     if(!state.comeback) return fail('역전승 여부를 골라주세요.');
     submitBtn.disabled=true; submitBtn.textContent='제출 중…';
-    const r={ sid:id, win:state.win, mex:getScore(mexNum), kor:getScore(korNum),
+    const r={ sid:id, win:state.win, kor:getScore(korNum), mex:getScore(mexNum),
               scorer:$('#scorer').value.trim(), comeback:state.comeback, at:Date.now() };
     const existed=await store.get(KEY(id));
     await store.set(KEY(id), JSON.stringify(r));
@@ -351,7 +312,7 @@
       <div class="row"><span class="k">스코어</span><span class="v">대한민국 ${r.kor} : ${r.mex} 멕시코</span></div>
       <div class="row"><span class="k">득점 선수</span><span class="v">${r.scorer||'—'}</span></div>
       <div class="row"><span class="k">역전승</span><span class="v">${r.comeback}</span></div>`;
-    const p=document.querySelector('.panel'); if(p) p.scrollTo({top:0,behavior:'smooth'});
+    window.scrollTo({top:0,behavior:'smooth'});
   }
   $('#editBtn').addEventListener('click', ()=>{
     $('#doneCard').style.display='none'; $('#formCard').style.display='block';
