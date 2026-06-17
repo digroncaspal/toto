@@ -15,11 +15,11 @@
     --body:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",-apple-system,sans-serif;
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%}
+  html,body{height:100%;width:100%}
   html{-webkit-text-size-adjust:100%}
-  body{font-family:var(--body);background:var(--ink);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased}
+  body{font-family:var(--body);background:var(--ink);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 
-  .app{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+  .app{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;width:100%}
 
   /* ── 매치업 (모바일: 가로 분할) ── */
   .hero{position:relative;display:grid;grid-template-columns:1fr 1fr;flex:0 0 auto}
@@ -128,7 +128,7 @@
   @media (min-width:760px){
     .app{flex-direction:row;height:100vh;height:100dvh;overflow:hidden}
 
-    .hero{grid-template-columns:none;grid-template-rows:1fr 1fr;flex:0 0 40%;max-width:540px;height:100%}
+    .hero{grid-template-columns:none;grid-template-rows:1fr 1fr;flex:0 0 44%;height:100%}
     .hero::after{top:50%;left:-6%;right:-6%;bottom:auto;width:auto;height:14px;
       transform:translateY(-50%) skewY(-5deg)}
     .side{padding:30px}
@@ -158,9 +158,9 @@
   }
 
   @media (min-width:1180px){
-    .hero{flex-basis:42%;max-width:640px}
+    .hero{flex-basis:44%}
     .side .flag{width:132px;height:88px}.side .name{font-size:52px}
-    #formCard,#doneCard{max-width:600px}
+    #formCard,#doneCard{max-width:640px}
   }
 </style>
 </head>
