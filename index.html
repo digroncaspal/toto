@@ -5,9 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>승부 예측 · 대한민국 vs 멕시코</title>
 
-<!-- Bootstrap 5 (그리드·유틸리티만 사용, 룩은 전부 커스텀) -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css">
-<!-- 폰트: 포스터용 한글 디스플레이 + 본문 Pretendard -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" rel="stylesheet">
@@ -16,58 +14,57 @@
 <style>
   :root{
     --ink:#14161B; --muted:#868B95; --line:#E2E4E9;
-    --bg:#ECEDF1; --paper:#FFFFFF;
+    --bg:#ECEDF1; --paper:#FFFFFF; --track:#EDEFF2;
     --kor:#CD2E3A; --mex:#006847;
     --disp:"Black Han Sans","Pretendard",sans-serif;
     --body:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   }
-  body{
-    font-family:var(--body); color:var(--ink); background:var(--bg);
-    min-height:100vh; display:flex; flex-direction:column;
-    -webkit-font-smoothing:antialiased;
-  }
+  body{font-family:var(--body); color:var(--ink); background:var(--bg); min-height:100vh;
+    display:flex; flex-direction:column; -webkit-font-smoothing:antialiased}
 
-  /* ── 매치업 배너 (풀폭) ── */
+  /* ── 매치업 배너 ── */
   .matchup{position:relative; display:flex; width:100%}
   .team{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
-    gap:.55rem; color:#fff; text-align:center; padding:clamp(1.5rem,4.2vw,3.4rem) 1rem}
+    gap:.5rem; color:#fff; text-align:center; padding:clamp(1.3rem,3.6vw,2.8rem) 1rem}
   .team-kor{background:var(--kor)} .team-mex{background:var(--mex)}
-  .team .flag{width:clamp(62px,7vw,118px); aspect-ratio:3/2; object-fit:cover;
-    border-radius:4px; box-shadow:0 3px 14px rgba(0,0,0,.32); background:#fff}
-  .team .flag-fallback{font-size:clamp(40px,5vw,76px); line-height:1}
-  .team .name{font-family:var(--disp); font-size:clamp(1.5rem,5vw,2.9rem); line-height:1; letter-spacing:.01em}
+  .team .flag{width:clamp(58px,6.4vw,104px); aspect-ratio:3/2; object-fit:cover; border-radius:4px;
+    box-shadow:0 3px 13px rgba(0,0,0,.31); background:#fff}
+  .team .flag-fallback{font-size:clamp(38px,4.6vw,68px); line-height:1}
+  .team .name{font-family:var(--disp); font-size:clamp(1.4rem,4.6vw,2.6rem); line-height:1}
   .vs{position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
-    width:clamp(50px,6.4vw,80px); aspect-ratio:1; border-radius:50%;
-    background:var(--ink); color:#fff; border:3px solid #fff;
-    display:flex; align-items:center; justify-content:center;
-    font-family:var(--disp); font-size:clamp(1rem,2vw,1.5rem); z-index:2;
-    box-shadow:0 4px 16px rgba(0,0,0,.25)}
-  .match-label{background:var(--ink); color:#C7CCD6; text-align:center;
-    font-size:.82rem; letter-spacing:.02em; padding:.6rem .8rem}
+    width:clamp(48px,6vw,74px); aspect-ratio:1; border-radius:50%; background:var(--ink); color:#fff;
+    border:3px solid #fff; display:flex; align-items:center; justify-content:center;
+    font-family:var(--disp); font-size:clamp(.95rem,1.8vw,1.35rem); z-index:2; box-shadow:0 4px 15px rgba(0,0,0,.25)}
+  .match-label{background:var(--ink); color:#C7CCD6; text-align:center; font-size:.82rem;
+    letter-spacing:.02em; padding:.6rem .8rem}
   .match-label b{color:#fff; font-weight:600}
 
-  /* ── 본문 ── */
-  main{flex:1 0 auto; width:100%}
-  .app-container{max-width:840px}
+  /* ── 탭 ── */
+  .tabwrap{background:#fff; border-bottom:1px solid var(--line); position:sticky; top:0; z-index:5}
+  .tabs{max-width:860px; margin:0 auto; display:flex}
+  .tabs button{flex:1; font-family:var(--disp); font-size:1.02rem; background:none; border:none;
+    padding:.9rem .5rem; color:var(--muted); cursor:pointer; position:relative; transition:color .12s}
+  .tabs button[aria-selected="true"]{color:var(--ink)}
+  .tabs button[aria-selected="true"]::after{content:""; position:absolute; left:0; right:0; bottom:-1px;
+    height:3px; background:var(--ink)}
 
-  .surface{background:var(--paper); border:1px solid var(--line);
-    border-radius:1rem; padding:clamp(1.3rem,3vw,2.4rem);
-    box-shadow:0 12px 34px rgba(20,24,31,.06); position:relative; overflow:hidden}
-  .surface::before{content:""; position:absolute; top:0; left:0; right:0; height:4px;
+  main{flex:1 0 auto; width:100%}
+  .app-container{max-width:860px}
+
+  .surface{background:var(--paper); border:1px solid var(--line); border-radius:1rem;
+    padding:clamp(1.2rem,2.8vw,2.2rem); box-shadow:0 12px 32px rgba(20,24,31,.06); position:relative; overflow:hidden}
+  #formCard.surface::before{content:""; position:absolute; top:0; left:0; right:0; height:4px;
     background:linear-gradient(90deg, var(--kor) 0 50%, var(--mex) 50% 100%)}
 
-  .field-label{font-family:var(--disp); font-size:1.06rem; margin-bottom:.65rem;
-    display:flex; align-items:center; gap:.5rem}
-  .field-label .opt{font-family:var(--body); font-size:.72rem; font-weight:600;
-    color:var(--muted); background:#EEF0F3; padding:.12rem .5rem; border-radius:99px}
-
-  .app-input{width:100%; font-family:var(--body); font-size:1rem; color:var(--ink);
-    border:1.5px solid var(--line); border-radius:.65rem; padding:.72rem .9rem; background:#fff;
-    transition:border-color .12s}
+  /* ── 폼 ── */
+  .field-label{font-family:var(--disp); font-size:1.06rem; margin-bottom:.65rem; display:flex; align-items:center; gap:.5rem}
+  .field-label .opt{font-family:var(--body); font-size:.72rem; font-weight:600; color:var(--muted);
+    background:#EEF0F3; padding:.12rem .5rem; border-radius:99px}
+  .app-input{width:100%; font-family:var(--body); font-size:1rem; color:var(--ink); border:1.5px solid var(--line);
+    border-radius:.65rem; padding:.72rem .9rem; background:#fff; transition:border-color .12s}
   .app-input:focus{outline:none; border-color:var(--ink)}
   .app-input::placeholder{color:#B3B8C1}
 
-  /* 승리 예측 */
   .pick{display:grid; grid-template-columns:1fr 1fr 1fr; gap:.5rem}
   .pick button{font-family:var(--disp); font-size:.98rem; color:var(--ink); background:#fff;
     border:1.5px solid var(--line); border-radius:.65rem; padding:.9rem .4rem; cursor:pointer; transition:.12s}
@@ -76,49 +73,73 @@
   .pick button[aria-pressed="true"][data-side="draw"]{background:var(--ink); border-color:var(--ink); color:#fff}
   .pick button[aria-pressed="true"][data-side="mex"]{background:var(--mex); border-color:var(--mex); color:#fff}
 
-  /* 스코어 전광판 */
-  .board{background:var(--ink); border-radius:.8rem; padding:1rem .8rem;
-    display:flex; align-items:center; justify-content:center; gap:.7rem;
-    box-shadow:inset 0 0 0 3px rgba(255,255,255,.05)}
+  .board{background:var(--ink); border-radius:.8rem; padding:1rem .8rem; display:flex; align-items:center;
+    justify-content:center; gap:.7rem; box-shadow:inset 0 0 0 3px rgba(255,255,255,.05)}
   .scol{display:flex; flex-direction:column; align-items:center; gap:.55rem; flex:1}
-  .scol .tag{font-family:var(--disp); font-size:.9rem; letter-spacing:.02em}
+  .scol .tag{font-family:var(--disp); font-size:.9rem}
   .scol[data-side="kor"] .tag{color:#FF8A9A} .scol[data-side="mex"] .tag{color:#54CF9C}
   .stepper{display:flex; align-items:center; gap:.45rem}
-  .stepper button{width:34px; height:42px; border:none; border-radius:.45rem;
-    background:rgba(255,255,255,.10); color:#fff; font-size:1.5rem; line-height:1; cursor:pointer; transition:.12s}
+  .stepper button{width:34px; height:42px; border:none; border-radius:.45rem; background:rgba(255,255,255,.10);
+    color:#fff; font-size:1.5rem; line-height:1; cursor:pointer; transition:.12s}
   .stepper button:hover{background:rgba(255,255,255,.22)} .stepper button:active{transform:translateY(1px)}
-  .digit{width:58px; height:50px; background:#0A0C10; color:#fff; text-align:center;
-    font-family:var(--disp); font-size:2rem; border:1px solid rgba(255,255,255,.14); border-radius:.35rem;
-    -moz-appearance:textfield; font-variant-numeric:tabular-nums}
+  .digit{width:58px; height:50px; background:#0A0C10; color:#fff; text-align:center; font-family:var(--disp);
+    font-size:2rem; border:1px solid rgba(255,255,255,.14); border-radius:.35rem; -moz-appearance:textfield; font-variant-numeric:tabular-nums}
   .digit::-webkit-outer-spin-button,.digit::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
   .digit:focus{outline:none; border-color:#fff; background:#10141a}
   .colon{font-family:var(--disp); font-size:1.7rem; color:#565D6B; align-self:flex-end; padding-bottom:.35rem}
   .hint{font-size:.8rem; color:#B07400; margin-top:.6rem; display:none; font-weight:600}
   .hint.show{display:block}
 
-  /* 역전승 */
   .toggle{display:grid; grid-template-columns:1fr 1fr; gap:.5rem}
-  .toggle button{font-family:var(--disp); font-size:1rem; color:var(--ink); background:#fff;
-    border:1.5px solid var(--line); border-radius:.65rem; padding:.95rem .4rem; cursor:pointer; transition:.12s}
+  .toggle button{font-family:var(--disp); font-size:1rem; color:var(--ink); background:#fff; border:1.5px solid var(--line);
+    border-radius:.65rem; padding:.95rem .4rem; cursor:pointer; transition:.12s}
   .toggle button:hover{border-color:#BFC4CC}
   .toggle button[aria-pressed="true"]{background:var(--ink); border-color:var(--ink); color:#fff}
 
-  .btn-submit{width:100%; font-family:var(--disp); font-size:1.18rem; color:#fff;
-    background:var(--ink); border:none; border-radius:.75rem; padding:1rem; cursor:pointer; transition:.12s}
+  .btn-submit{width:100%; font-family:var(--disp); font-size:1.18rem; color:#fff; background:var(--ink);
+    border:none; border-radius:.75rem; padding:1rem; cursor:pointer; transition:.12s}
   .btn-submit:hover{background:#000} .btn-submit:disabled{opacity:.5; cursor:not-allowed}
   .err{font-size:.85rem; color:var(--kor); text-align:center; margin-top:.7rem; font-weight:600; min-height:1px}
 
-  /* 완료 화면 */
   .stamp{display:inline-block; font-family:var(--disp); font-size:.95rem; color:var(--mex);
     border:2.5px solid var(--mex); padding:.35rem 1rem; transform:rotate(-3.5deg); letter-spacing:.04em}
   .done-title{font-family:var(--disp); font-size:1.35rem}
   .sum{border-top:2px solid var(--ink); border-bottom:2px solid var(--ink); margin:0 auto; max-width:400px}
-  .sum .row{display:flex; justify-content:space-between; padding:.7rem .1rem;
-    border-bottom:1px dashed var(--line); font-size:.92rem}
+  .sum .row{display:flex; justify-content:space-between; padding:.7rem .1rem; border-bottom:1px dashed var(--line); font-size:.92rem}
   .sum .row:last-child{border-bottom:none}
   .sum .row .k{color:var(--muted); font-weight:600} .sum .row .v{font-family:var(--disp); font-size:1rem}
   .linkbtn{background:none; border:none; color:var(--ink); font-weight:700; font-size:.88rem;
     text-decoration:underline; text-underline-offset:3px; cursor:pointer}
+
+  /* ── 통계 ── */
+  .section-title{font-family:var(--disp); font-size:1.15rem; margin:0 0 .15rem; display:flex; align-items:center; gap:.55rem}
+  .section-title .pin{width:10px; height:10px; border-radius:2px; display:inline-block}
+  .section-sub{color:var(--muted); font-size:.82rem; margin-bottom:1rem}
+  .hl{height:100%; background:var(--paper); border:1px solid var(--line); border-radius:.9rem;
+    padding:1.1rem 1rem; text-align:center; position:relative; overflow:hidden}
+  .hl::before{content:""; position:absolute; top:0; left:0; right:0; height:4px; background:var(--ink)}
+  .hl.kor::before{background:var(--kor)} .hl.mex::before{background:var(--mex)}
+  .hl .cap{font-size:.74rem; color:var(--muted); font-weight:600; margin-bottom:.45rem}
+  .hl .big{font-family:var(--disp); font-size:1.55rem; line-height:1.1}
+  .hl .sub{font-size:.78rem; color:var(--muted); margin-top:.35rem}
+  .bar-row{display:flex; align-items:center; gap:.7rem; margin-bottom:.7rem}
+  .bar-row:last-child{margin-bottom:0}
+  .bar-name{flex:0 0 auto; min-width:84px; font-weight:600; font-size:.9rem}
+  .bar-name.disp{font-family:var(--disp); font-weight:400}
+  .bar-track{flex:1; background:var(--track); border-radius:99px; height:1.05rem; overflow:hidden}
+  .bar-fill{height:100%; border-radius:99px; background:var(--ink); min-width:2px; transition:width .5s ease}
+  .bar-fill.kor{background:var(--kor)} .bar-fill.mex{background:var(--mex)} .bar-fill.draw{background:#717784}
+  .bar-val{flex:0 0 auto; min-width:62px; text-align:right; font-size:.84rem; font-weight:600;
+    font-variant-numeric:tabular-nums; color:#555B66}
+  .bar-val b{color:var(--ink)}
+  .empty{text-align:center; color:var(--muted); padding:2rem 1rem; font-size:.92rem}
+  .crown{color:#C99A00}
+  .toolbar{display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap}
+  .count-badge{font-family:var(--disp); font-size:1.05rem}
+  .count-badge span{color:var(--muted); font-family:var(--body); font-weight:500; font-size:.85rem}
+  .btn-refresh{font-family:var(--body); font-weight:600; font-size:.85rem; color:var(--ink); background:#fff;
+    border:1.5px solid var(--line); border-radius:.6rem; padding:.45rem .9rem; cursor:pointer}
+  .btn-refresh:hover{border-color:#BFC4CC}
 
   footer{flex-shrink:0; text-align:center; color:var(--muted); font-size:.76rem; padding:1.4rem 1rem}
 
@@ -127,7 +148,6 @@
 </head>
 <body>
 
-  <!-- 매치업 -->
   <header class="matchup">
     <!-- 국기 이미지: kr.png / mx.png 를 이 파일과 같은 폴더에 넣으세요. 없으면 이모지로 자동 대체됩니다. -->
     <div class="team team-kor">
@@ -142,79 +162,88 @@
   </header>
   <div class="match-label">승부 예측 · <b>킥오프 전까지 언제든 수정할 수 있어요</b></div>
 
+  <div class="tabwrap">
+    <div class="tabs" role="tablist">
+      <button id="tabPredict" role="tab" aria-selected="true">예측하기</button>
+      <button id="tabStats"   role="tab" aria-selected="false">예측 통계</button>
+    </div>
+  </div>
+
   <main class="py-4 py-md-5">
     <div class="container app-container">
 
-      <!-- 입력 -->
-      <div id="formCard" class="surface">
-        <div class="row g-4">
-
-          <div class="col-12 col-md-6">
-            <div class="field-label">학번</div>
-            <input class="app-input" id="sid" type="text" inputmode="numeric" placeholder="예: 10203" autocomplete="off">
-          </div>
-
-          <div class="col-12 col-md-6">
-            <div class="field-label">누가 이길까?</div>
-            <div class="pick" id="winSeg">
-              <button type="button" data-side="kor"  data-val="대한민국" aria-pressed="false">대한민국</button>
-              <button type="button" data-side="draw" data-val="무승부"   aria-pressed="false">무승부</button>
-              <button type="button" data-side="mex"  data-val="멕시코"   aria-pressed="false">멕시코</button>
+      <!-- ===== 예측 뷰 ===== -->
+      <div id="viewPredict">
+        <div id="formCard" class="surface">
+          <div class="row g-4">
+            <div class="col-12 col-md-6">
+              <div class="field-label">학번</div>
+              <input class="app-input" id="sid" type="text" inputmode="numeric" placeholder="예: 10203" autocomplete="off">
             </div>
-          </div>
-
-          <div class="col-12">
-            <div class="field-label">스코어는?</div>
-            <div class="board">
-              <div class="scol" data-side="kor">
-                <span class="tag">대한민국</span>
-                <div class="stepper">
-                  <button type="button" data-team="kor" data-d="-1">−</button>
-                  <input class="digit" id="korNum" type="text" inputmode="numeric" value="0" aria-label="대한민국 득점">
-                  <button type="button" data-team="kor" data-d="1">+</button>
-                </div>
-              </div>
-              <span class="colon">:</span>
-              <div class="scol" data-side="mex">
-                <span class="tag">멕시코</span>
-                <div class="stepper">
-                  <button type="button" data-team="mex" data-d="-1">−</button>
-                  <input class="digit" id="mexNum" type="text" inputmode="numeric" value="0" aria-label="멕시코 득점">
-                  <button type="button" data-team="mex" data-d="1">+</button>
-                </div>
+            <div class="col-12 col-md-6">
+              <div class="field-label">누가 이길까?</div>
+              <div class="pick" id="winSeg">
+                <button type="button" data-side="kor"  data-val="대한민국" aria-pressed="false">대한민국</button>
+                <button type="button" data-side="draw" data-val="무승부"   aria-pressed="false">무승부</button>
+                <button type="button" data-side="mex"  data-val="멕시코"   aria-pressed="false">멕시코</button>
               </div>
             </div>
-            <div class="hint" id="scoreHint"></div>
-          </div>
-
-          <div class="col-12 col-md-6">
-            <div class="field-label">득점할 선수 <span class="opt">선택</span></div>
-            <input class="app-input" id="scorer" type="text" placeholder="이름을 적어주세요 (안 적어도 돼요)" autocomplete="off">
-          </div>
-
-          <div class="col-12 col-md-6">
-            <div class="field-label">역전승이 나올까?</div>
-            <div class="toggle" id="comebackSeg">
-              <button type="button" data-val="역전승" aria-pressed="false">역전승 있음</button>
-              <button type="button" data-val="역전승 아님" aria-pressed="false">역전승 없음</button>
+            <div class="col-12">
+              <div class="field-label">스코어는?</div>
+              <div class="board">
+                <div class="scol" data-side="kor">
+                  <span class="tag">대한민국</span>
+                  <div class="stepper">
+                    <button type="button" data-team="kor" data-d="-1">−</button>
+                    <input class="digit" id="korNum" type="text" inputmode="numeric" value="0" aria-label="대한민국 득점">
+                    <button type="button" data-team="kor" data-d="1">+</button>
+                  </div>
+                </div>
+                <span class="colon">:</span>
+                <div class="scol" data-side="mex">
+                  <span class="tag">멕시코</span>
+                  <div class="stepper">
+                    <button type="button" data-team="mex" data-d="-1">−</button>
+                    <input class="digit" id="mexNum" type="text" inputmode="numeric" value="0" aria-label="멕시코 득점">
+                    <button type="button" data-team="mex" data-d="1">+</button>
+                  </div>
+                </div>
+              </div>
+              <div class="hint" id="scoreHint"></div>
+            </div>
+            <div class="col-12 col-md-6">
+              <div class="field-label">득점할 선수 <span class="opt">선택</span></div>
+              <input class="app-input" id="scorer" type="text" placeholder="이름을 적어주세요 (안 적어도 돼요)" autocomplete="off">
+            </div>
+            <div class="col-12 col-md-6">
+              <div class="field-label">역전승이 나올까?</div>
+              <div class="toggle" id="comebackSeg">
+                <button type="button" data-val="역전승" aria-pressed="false">역전승 있음</button>
+                <button type="button" data-val="역전승 아님" aria-pressed="false">역전승 없음</button>
+              </div>
+            </div>
+            <div class="col-12 pt-1">
+              <button class="btn-submit" id="submitBtn">예측 제출하기</button>
+              <div class="err" id="err"></div>
             </div>
           </div>
+        </div>
 
-          <div class="col-12 pt-1">
-            <button class="btn-submit" id="submitBtn">예측 제출하기</button>
-            <div class="err" id="err"></div>
+        <div id="doneCard" class="surface text-center" style="display:none">
+          <span class="stamp" id="stamp">접수 완료</span>
+          <h2 class="done-title mt-3 mb-1" id="doneTitle">예측이 저장됐어요</h2>
+          <div class="text-muted small mb-3" id="doneSub"></div>
+          <div class="sum" id="doneSummary"></div>
+          <div class="mt-3 d-flex gap-3 justify-content-center">
+            <button class="linkbtn" id="editBtn">예측 수정하기</button>
+            <button class="linkbtn" id="toStats">통계 보기 →</button>
           </div>
-
         </div>
       </div>
 
-      <!-- 완료 -->
-      <div id="doneCard" class="surface text-center" style="display:none">
-        <span class="stamp" id="stamp">접수 완료</span>
-        <h2 class="done-title mt-3 mb-1" id="doneTitle">예측이 저장됐어요</h2>
-        <div class="text-muted small mb-3" id="doneSub"></div>
-        <div class="sum" id="doneSummary"></div>
-        <button class="linkbtn mt-3" id="editBtn">예측 수정하기</button>
+      <!-- ===== 통계 뷰 ===== -->
+      <div id="viewStats" style="display:none">
+        <div id="root"><div class="surface"><div class="empty">집계를 불러오는 중…</div></div></div>
       </div>
 
     </div>
@@ -223,9 +252,10 @@
   <footer>대한민국 vs 멕시코 · 학급 승부 예측</footer>
 
 <script>
-  // ── 구글 시트 전송 ──
   const GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbxTz2Ceg-rVJqHVZtkXXjGYQbMuDWKbJhHxRht7pncZE3SRi89l9jjVqjMwpulNiyni/exec";
+  const $=s=>document.querySelector(s);
 
+  // ── 시트 전송 ──
   async function sendToSheet(r){
     if(!GAS_ENDPOINT) return;
     const result = r.win==='대한민국' ? '승' : r.win==='멕시코' ? '패' : '무';
@@ -247,8 +277,22 @@
     async get(k){ try{ if(window.storage){const r=await window.storage.get(k,true); return r?r.value:null;} }catch(e){return null;} return mem.has(k)?mem.get(k):null; }
   };
   const KEY=sid=>'pred:'+sid;
+
+  // ── 탭 전환 ──
+  function showTab(name){
+    const p=name==='predict';
+    $('#tabPredict').setAttribute('aria-selected', p);
+    $('#tabStats').setAttribute('aria-selected', !p);
+    $('#viewPredict').style.display = p?'':'none';
+    $('#viewStats').style.display = p?'none':'';
+    if(!p) boot();
+    window.scrollTo({top:0});
+  }
+  $('#tabPredict').addEventListener('click', ()=>showTab('predict'));
+  $('#tabStats').addEventListener('click', ()=>showTab('stats'));
+
+  // ── 예측 입력 ──
   const state={win:null,comeback:null};
-  const $=s=>document.querySelector(s);
   const sid=$('#sid'), err=$('#err'), submitBtn=$('#submitBtn'), scoreHint=$('#scoreHint');
   const korNum=$('#korNum'), mexNum=$('#mexNum');
   const getScore=el=>Math.max(0,Math.min(20,parseInt(el.value,10)||0));
@@ -276,7 +320,6 @@
     el.addEventListener('input', ()=>{ el.value=el.value.replace(/[^0-9]/g,'').slice(0,2); checkConsistency(); });
     el.addEventListener('blur', ()=>{ el.value=getScore(el); });
   });
-
   function checkConsistency(){
     if(!state.win){ scoreHint.classList.remove('show'); return; }
     const k=getScore(korNum), m=getScore(mexNum);
@@ -301,7 +344,6 @@
     showDone(r, !!existed);
   });
   function fail(m){ err.textContent=m; }
-
   function showDone(r, updated){
     $('#formCard').style.display='none'; $('#doneCard').style.display='block';
     $('#stamp').textContent = updated?'수정 완료':'접수 완료';
@@ -318,6 +360,131 @@
     $('#doneCard').style.display='none'; $('#formCard').style.display='block';
     submitBtn.disabled=false; submitBtn.textContent='예측 제출하기';
   });
+  $('#toStats').addEventListener('click', ()=>showTab('stats'));
+
+  // ── 통계 ──
+  function jsonp(url){
+    return new Promise((resolve,reject)=>{
+      const cb='cb_'+Math.random().toString(36).slice(2);
+      let done=false;
+      window[cb]=d=>{done=true; cleanup(); resolve(d);};
+      const s=document.createElement('script');
+      s.src=url+(url.includes('?')?'&':'?')+'callback='+cb+'&_='+Date.now();
+      s.onerror=()=>{cleanup(); reject(new Error('네트워크'));};
+      function cleanup(){ try{delete window[cb];}catch(e){} s.remove(); }
+      document.body.appendChild(s);
+      setTimeout(()=>{ if(!done){ cleanup(); reject(new Error('시간초과')); } },12000);
+    });
+  }
+  async function load(){
+    if(GAS_ENDPOINT){
+      try{ const d=await jsonp(GAS_ENDPOINT); if(d&&Array.isArray(d.rows)) return d.rows; }catch(e){}
+    }
+    try{
+      if(window.storage){
+        const res=await window.storage.list('pred:',true); const rows=[];
+        for(const k of (res?res.keys:[])){ const r=await window.storage.get(k,true);
+          if(r){ const p=JSON.parse(r.value);
+            rows.push({result:p.win==='대한민국'?'승':p.win==='멕시코'?'패':'무',
+              score:`${p.kor} : ${p.mex}`, scorer:p.scorer, comeback:p.comeback}); } }
+        return rows;
+      }
+    }catch(e){}
+    return [];
+  }
+  const winnerName = r => (r==='대한민국'||r==='무승부'||r==='멕시코') ? r : (r==='승'?'대한민국':r==='패'?'멕시코':'무승부');
+  function tally(arr){ const m=new Map(); arr.forEach(v=>m.set(v,(m.get(v)||0)+1)); return m; }
+  function topMode(map){ let bk=null,bv=-1; for(const [k,v] of map){ if(v>bv){bv=v;bk=k;} } return {key:bk,val:bv}; }
+  const pct=(n,t)=> t? Math.round(n/t*100):0;
+  const esc=s=> String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  function bars(entries,total,colorFor,dispName){
+    const max=Math.max(1,...entries.map(e=>e[1]));
+    return entries.map(([name,val])=>`
+      <div class="bar-row">
+        <div class="bar-name ${dispName?'disp':''}">${esc(name)}</div>
+        <div class="bar-track"><div class="bar-fill ${colorFor?colorFor(name):''}" style="width:${Math.round(val/max*100)}%"></div></div>
+        <div class="bar-val"><b>${val}명</b> · ${pct(val,total)}%</div>
+      </div>`).join('');
+  }
+  function render(rows){
+    const root=$('#root'); const total=rows.length;
+    if(!total){
+      root.innerHTML=`<div class="surface"><div class="empty">아직 제출된 예측이 없어요.<br>예측이 들어오면 여기에 통계가 표시돼요.</div></div>`;
+      return;
+    }
+    const winMap=tally(rows.map(r=>winnerName(r.result)));
+    const winOrder=['대한민국','무승부','멕시코'];
+    const winEntries=winOrder.map(n=>[n, winMap.get(n)||0]);
+    const winColor=n=> n==='대한민국'?'kor':n==='멕시코'?'mex':'draw';
+    const winTop=topMode(winMap);
+
+    const scoreMap=tally(rows.map(r=>String(r.score||'').trim().replace(/\s+/g,' ')).filter(Boolean));
+    const scoreEntries=[...scoreMap.entries()].sort((a,b)=>b[1]-a[1]).slice(0,6);
+    const scoreTop=topMode(scoreMap);
+
+    const cbMap=tally(rows.map(r=> String(r.comeback||'').includes('아님')?'역전승 없음':'역전승 있음'));
+    const cbEntries=[['역전승 있음',cbMap.get('역전승 있음')||0],['역전승 없음',cbMap.get('역전승 없음')||0]];
+    const cbTop=topMode(cbMap);
+
+    const names=[];
+    rows.forEach(r=>{ String(r.scorer||'').split(/[,\/、·]+/).map(s=>s.trim()).filter(Boolean).forEach(n=>names.push(n)); });
+    const scorerMap=tally(names);
+    const scorerEntries=[...scorerMap.entries()].sort((a,b)=>b[1]-a[1]).slice(0,10);
+    const scorerTop=topMode(scorerMap); const scorerVotes=names.length;
+
+    root.innerHTML=`
+      <div class="surface mb-4"><div class="toolbar">
+        <div class="count-badge">총 ${total}명 <span>예측 참여</span></div>
+        <button class="btn-refresh" id="refresh">새로고침</button>
+      </div></div>
+
+      <div class="mb-2"><div class="section-title"><span class="pin" style="background:var(--ink)"></span>가장 많이 나온 예측</div>
+        <div class="section-sub">사람들이 제일 많이 고른 결과예요.</div></div>
+      <div class="row g-3 mb-4">
+        <div class="col-12 col-md-4"><div class="hl ${winColor(winTop.key)==='kor'?'kor':winColor(winTop.key)==='mex'?'mex':''}">
+          <div class="cap">최다 승부 예측</div><div class="big">${esc(winTop.key)}</div>
+          <div class="sub">${winTop.val}명 · ${pct(winTop.val,total)}%</div></div></div>
+        <div class="col-12 col-md-4"><div class="hl">
+          <div class="cap">최다 예측 스코어</div><div class="big">${scoreTop.key?esc(scoreTop.key):'—'}</div>
+          <div class="sub">${scoreTop.val>0?scoreTop.val+'명 · '+pct(scoreTop.val,total)+'%':'데이터 없음'}</div></div></div>
+        <div class="col-12 col-md-4"><div class="hl">
+          <div class="cap">역전승 여론</div><div class="big">${cbTop.key==='역전승 있음'?'있다':'없다'}</div>
+          <div class="sub">${cbTop.val}명 · ${pct(cbTop.val,total)}%</div></div></div>
+      </div>
+
+      <div class="surface mb-4">
+        <div class="section-title"><span class="pin" style="background:var(--kor)"></span>승부 결과 예측</div>
+        <div class="section-sub">누가 이길지 / 스코어 / 역전승 전체 분포예요.</div>
+        <div class="mb-4">${bars(winEntries,total,winColor)}</div>
+        <div class="section-title" style="font-size:.98rem"><span class="pin" style="background:#717784"></span>많이 나온 스코어 TOP</div>
+        <div class="section-sub">대한민국 : 멕시코 순서</div>
+        <div class="mb-4">${scoreEntries.length?bars(scoreEntries,total,null,true):'<div class="empty">스코어 데이터가 없어요.</div>'}</div>
+        <div class="section-title" style="font-size:.98rem"><span class="pin" style="background:#717784"></span>역전승 예측</div>
+        <div class="mt-2">${bars(cbEntries,total)}</div>
+      </div>
+
+      <div class="surface">
+        <div class="section-title"><span class="pin" style="background:var(--mex)"></span>골 넣을 선수 예측</div>
+        <div class="section-sub">득점할 것 같은 선수로 지목된 횟수예요. (선택 항목이라 모두가 적진 않았어요)</div>
+        ${ scorerEntries.length ? `
+          <div class="hl mex mb-4" style="max-width:340px">
+            <div class="cap"><span class="crown">★</span> 최다 지목 선수</div>
+            <div class="big">${esc(scorerTop.key)}</div>
+            <div class="sub">${scorerTop.val}표 · 지목 ${scorerVotes}건 중</div>
+          </div>
+          ${bars(scorerEntries,scorerVotes,null,true)}`
+          : `<div class="empty">아직 득점 선수를 예측한 사람이 없어요.</div>` }
+      </div>`;
+
+    const rb=$('#refresh'); if(rb) rb.addEventListener('click', boot);
+  }
+  async function boot(){
+    $('#root').innerHTML='<div class="surface"><div class="empty">집계를 불러오는 중…</div></div>';
+    let rows=[]; try{ rows=await load(); }catch(e){}
+    render(rows);
+  }
+
+  showTab('predict');
 </script>
 </body>
 </html>
